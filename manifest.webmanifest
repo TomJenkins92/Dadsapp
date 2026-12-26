@@ -1,0 +1,17 @@
+{
+  "name": "Dad’s App",
+  "short_name": "Dad’s App",
+  "description": "Find out if your outfit is right for the occasion before anyone else does.",
+  "lang": "en-GB",
+  "id": "./",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#e4e4e2",
+  "theme_color": "#e4e4e2",
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
