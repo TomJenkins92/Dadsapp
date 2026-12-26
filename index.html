@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="en-GB"><head><meta charset="utf-8">
+<title>Dad’s App</title>
+<meta name="description" content="Find out if your outfit is right for the occasion before anyone else does.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#e4e4e2">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;1,700&family=Jost:wght@500;600&display=swap">
+<style>
+:root{color-scheme:light;--bg:#fff;--ink:#0b0b0b;--soft:#e4e4e2;--serif:"Playfair Display",Georgia,serif}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:500 17px/1.45 Jost,Futura,"Avenir Next",system-ui,sans-serif;overflow-x:clip}
+body.home{--bg:var(--soft)}
+body.fail{color-scheme:dark;--bg:#0b0b0b;--ink:#fff}
+main{max-width:480px;min-height:100%;margin:auto;display:flex;flex-direction:column}
+section{position:relative;flex:1;display:flex;flex-direction:column;gap:16px;padding:16px 20px 24px}
+[hidden]{display:none!important}
+h1,h2,p{margin:0}
+h1,h2,#say,#score,#step{font-family:var(--serif)}
+h1{font-size:min(19.4vw,93px);line-height:.9;font-weight:700;letter-spacing:-.055em;white-space:nowrap;text-align:center;margin:0 -14px;outline:0}
+h2{font-size:min(8.8vw,40px);line-height:1;font-weight:700;letter-spacing:-.03em;outline:0}
+button,.btn{font-family:inherit;font-size:18px;font-weight:600;line-height:1.2;color:var(--ink);background:none;border:1px solid var(--ink);border-radius:0;min-height:54px;padding:12px 16px;cursor:pointer;display:flex;align-items:center;justify-content:center;text-align:center;-webkit-tap-highlight-color:transparent}
+.main{background:var(--ink);color:var(--bg)}
+button:active,.btn:active{opacity:.65}
+button:focus-visible,input:focus-visible+.btn{outline:2px solid var(--ink);outline-offset:3px}
+.back{align-self:flex-start;border:0;min-height:44px;padding:0 12px 0 0;font-weight:500;font-size:16px}
+.small{font-size:15px}
+#home{overflow:hidden;padding-top:22px}
+#home svg{position:absolute;left:50%;top:min(23vw,108px);width:min(122%,60vh);transform:translateX(-50%);height:auto}
+#lines{position:relative;margin-top:auto;color:#fff;display:grid;gap:14px}
+#lines::before{content:"";position:absolute;z-index:-1;inset:-64px -20px -24px;background:linear-gradient(#0b0b0b00,#0b0b0bd9 84px,#0b0b0b 60%);pointer-events:none}
+#home>*{z-index:1}#home svg{z-index:0}
+#lines .big{font:italic 700 38px/1.02 var(--serif);letter-spacing:-.02em}
+#lines .main{background:#fff;color:#0b0b0b;border-color:#fff}
+#list{flex:1;display:flex;flex-direction:column;max-height:720px;border-bottom:1px solid var(--ink)}
+#list button{flex:1;min-height:46px;border:0;border-top:1px solid var(--ink);padding:4px 0;justify-content:flex-start;text-align:left;font:700 23px/1.1 var(--serif);letter-spacing:-.015em}
+input[type=file]{position:absolute;opacity:0;width:1px;height:1px}
+.frame{position:relative;flex:1 1 280px;min-height:220px;max-height:64vh;margin:0 -20px;overflow:hidden;background:var(--soft);display:grid;place-items:center}
+.frame img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
+.frame svg{height:82%;max-width:80%}
+.beam{position:absolute;inset:0;animation:beam 2.4s ease-in-out infinite alternate}
+.beam::before{content:"";position:absolute;left:0;right:0;top:0;height:2px;background:#fff;box-shadow:0 0 0 1px #0006}
+.beam::after{content:"";position:absolute;left:0;right:0;top:2px;height:90px;background:linear-gradient(#ffffffa0,#fff0)}
+@keyframes beam{from{transform:translateY(0)}to{transform:translateY(98%)}}
+#step{font-size:25px;font-style:italic;font-weight:700;line-height:1.12;min-height:2.24em}
+.line{height:3px;background:var(--soft)}
+.line i{display:block;height:100%;width:0;background:var(--ink);transition:width .8s ease-out}
+.sw{display:inline-block;width:.8em;height:.8em;border-radius:50%;border:1px solid var(--ink);vertical-align:-.04em;margin-right:.25em}
+#result{padding-top:0;gap:14px}
+.cover{position:relative;flex:1 1 250px;min-height:250px;max-height:58vh;margin:0 -20px}
+.cover img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 25%;filter:grayscale(1) contrast(1.12)}
+.cover::after{content:"";position:absolute;inset:52% 0 -1px;background:linear-gradient(transparent,var(--bg) 88%)}
+#stamp{position:absolute;z-index:1;left:14px;bottom:-12px;font-size:min(39vw,186px);line-height:.8;letter-spacing:-.065em}
+#say{font-size:33px;line-height:1.06;font-style:italic;font-weight:700;letter-spacing:-.02em;padding-top:12px}
+.sum{display:flex;justify-content:space-between;align-items:baseline;gap:12px;border-top:1px solid;padding-top:8px}
+#score{font-size:34px;line-height:1;font-weight:700}
+#bars{display:grid;gap:5px}
+#bars div{display:grid;grid-template-columns:7.4em 1fr 2.6em;gap:10px;align-items:center;font-size:16px}
+#bars b{height:1px;background:color-mix(in srgb,var(--ink) 35%,transparent)}
+#bars b i{display:block;height:5px;margin-top:-2px;background:var(--ink)}
+#bars span:last-child{text-align:right}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.two button{font-size:17px;padding:10px 6px}
+.err{background:var(--ink);color:var(--bg);padding:12px 16px}
+@media(prefers-reduced-motion:no-preference){.pass #stamp,.fail #stamp{animation:in .6s ease-out}@keyframes in{from{transform:translateY(24px);opacity:0}}}
+@media(prefers-reduced-motion:reduce){.beam{animation:none;top:50%}.line i{transition:none}}
+</style></head><body>
+<main>
+<section id="home">
+ <h1 tabindex="-1">Dad’s App</h1>
+ <svg viewBox="0 0 400 555" role="img" aria-label="Fashion illustration of a figure in a wide-brimmed hat, pearls and a black dress">
+  <defs><linearGradient id="g1" x1="0" x2="1"><stop offset="0" stop-color="#3d3d3d"/><stop offset=".45" stop-color="#161616"/><stop offset="1" stop-color="#050505"/></linearGradient><linearGradient id="g2" x1="0" y1="0" x2="1" y2=".5"><stop offset="0" stop-color="#4a4a4a"/><stop offset=".5" stop-color="#1a1a1a"/><stop offset="1" stop-color="#060606"/></linearGradient><clipPath id="fc"><path d="M156 128C153 160 156 184 164 202 170 217 180 230 192 232 206 232 222 218 232 202 242 184 246 160 246 118Z"/></clipPath></defs>
+  <path d="M226 130C262 128 278 160 270 190 264 212 244 220 226 208Z" fill="#111"/><path d="M236 150C256 156 262 180 250 200" fill="none" stroke="#555" stroke-width="2"/>
+  <path d="M188 214C190 246 188 270 172 284 150 298 116 304 92 318L92 360H312L308 312C284 302 254 296 240 282 228 268 228 240 232 196Z" fill="#fafaf8"/>
+  <path d="M192 231C208 232 222 219 232 202 230 240 230 268 242 284 254 296 284 302 308 312L310 350H262C246 320 212 290 204 262 200 250 194 240 192 231Z" fill="#cfcfcc"/>
+  <path d="M156 128C153 160 156 184 164 202 170 217 180 230 192 232 206 232 222 218 232 202 242 184 246 160 246 118Z" fill="#fff"/>
+  <g clip-path="url(#fc)"><path d="M214 110C222 160 218 200 192 234L250 234V110Z" fill="#dededb"/><path d="M140 110H260V152C232 172 190 180 140 176Z" fill="#8f8f8d"/></g>
+  <path d="M177 176C174 184 171 189 173 192 175 194 179 194 182 193" fill="none" stroke="#555" stroke-width="1.8" stroke-linecap="round"/>
+  <path d="M171 206C176 201 180 201 183 203 187 200 193 202 201 205 194 214 178 216 171 206Z" fill="#0b0b0b"/><path d="M171 206C180 208 190 207 201 205" stroke="#777" stroke-width="1" fill="none"/>
+  <path d="M92 318C74 328 62 350 56 388L30 555H372L346 384C340 348 330 324 308 312 270 336 236 346 200 346 158 346 122 338 92 318Z" fill="url(#g1)"/>
+  <path d="M92 318C122 338 158 346 200 346 236 346 270 336 308 312L311 322C272 348 238 357 200 357 156 357 118 348 88 326Z" fill="#5a5a5a"/>
+  <path d="M112 400C122 440 128 490 122 555M292 396C280 440 276 490 284 555" fill="none" stroke="#000" stroke-width="3"/>
+  <g id="pearls" fill="#fff" stroke="#8a8a88" stroke-width=".8"><circle cx="168.0" cy="284.0" r="5"/><circle cx="171.6" cy="292.8" r="5"/><circle cx="177.3" cy="299.9" r="5"/><circle cx="184.6" cy="305.3" r="5"/><circle cx="193.2" cy="308.7" r="5"/><circle cx="202.5" cy="310.1" r="5"/><circle cx="212.2" cy="309.4" r="5"/><circle cx="221.8" cy="306.5" r="5"/><circle cx="231.0" cy="301.2" r="5"/><circle cx="239.2" cy="293.4" r="5"/><circle cx="246.0" cy="283.0" r="5"/></g>
+  <circle cx="240" cy="207" r="5.5" fill="#fff" stroke="#888" stroke-width=".8"/>
+  <path d="M136 108C132 66 150 34 190 26 232 18 262 40 270 84Z" fill="url(#g2)"/>
+  <path d="M135 88C176 97 230 84 265 57L271 88 272 110 136 128Z" fill="#f4f4f2"/><path d="M206 87C232 80 252 69 265 57L271 88 272 110 208 122Z" fill="#cfcfcc"/>
+  <path d="M40 176C44 142 96 118 160 106 232 92 318 60 358 74 382 84 344 122 280 144 210 168 120 176 76 180 54 182 40 184 40 176Z" fill="url(#g2)"/>
+  <path d="M44 172C62 144 110 126 164 115 234 101 312 72 354 78" fill="none" stroke="#8a8a8a" stroke-width="1.6"/>
+</svg>
+ <div id="lines"><p class="big">On point,<br>or dreadful?</p><p>Find out if your outfit is right for the occasion before anyone else does.</p>
+ <button class="main" data-go="occasion">Check my outfit</button></div>
+</section>
+
+<section id="occasion" hidden>
+ <button class="back" data-go="home">‹ Back</button>
+ <h2 tabindex="-1">Where are you going?</h2>
+ <div id="list"></div>
+</section>
+
+<section id="photo" hidden>
+ <button class="back" data-go="occasion">‹ Back</button>
+ <h2 tabindex="-1" id="ptitle"></h2>
+ <p id="ptext"></p>
+ <p class="err" id="perr" role="alert" hidden>That photo wouldn’t open. Please try another one.</p>
+ <div class="frame">
+  <svg viewBox="0 0 120 260" aria-hidden="true" id="ghost"><g fill="none" stroke="#0b0b0b" stroke-width="1.5" stroke-dasharray="5 5" stroke-linejoin="round"><circle cx="60" cy="28" r="20"/><path d="M42 56 20 68 8 140l14 4 12-50v72l4 86h18l4-80 4 80h18l4-86V94l12 50 14-4-12-72-22-12Z"/></g></svg>
+  <img id="pimg" alt="Your photo" hidden></div>
+ <button class="main" id="scanbtn" hidden>Check this outfit</button>
+ <div id="pick" style="display:grid;gap:10px">
+  <div><input type="file" id="cam" accept="image/*" capture="environment"><label class="btn main" for="cam" id="camlab">Take a photo</label></div>
+  <div><input type="file" id="gal" accept="image/*"><label class="btn" for="gal" id="gallab">Choose from my photos</label></div>
+ </div>
+ <p class="small">Your photo stays on this phone.</p>
+</section>
+
+<section id="scan" hidden>
+ <h2 tabindex="-1">Checking your outfit</h2>
+ <div class="frame"><img id="simg" alt=""><div class="beam"></div></div>
+ <p id="step" role="status"></p>
+ <div class="line"><i id="bar"></i></div>
+</section>
+
+<section id="result" hidden>
+ <div class="cover"><img id="rimg" alt="Your outfit"><h2 tabindex="-1" id="stamp"></h2></div>
+ <p id="say"></p>
+ <div class="sum"><p id="rocc"></p><p id="score"></p></div>
+ <div id="bars"></div>
+ <div class="two"><button class="main" id="again">Try another outfit</button><button data-go="occasion">Change occasion</button></div>
+</section>
+</main>
+<script>
+{
+// name, "for ..." wording, a scan line
+const OCC=[
+ {n:'Wedding',f:'a wedding',s:'Checking you won’t upstage the couple'},
+ {n:'Job interview',f:'a job interview',s:'Estimating salary expectations'},
+ {n:'The pub',f:'the pub',s:'Testing for spilled pint resistance'},
+ {n:'First date',f:'a first date',s:'Calculating chance of a second date'},
+ {n:'Smart dinner',f:'a smart dinner',s:'Checking against restaurant dress codes'},
+ {n:'Family gathering',f:'a family gathering',s:'Predicting comments from relatives'},
+ {n:'The gym',f:'the gym',s:'Measuring stretch and optimism'},
+ {n:'Theme park',f:'a theme park',s:'Checking it will survive the log flume'},
+ {n:'Funeral',f:'a funeral',s:'Checking for novelty socks'},
+ {n:'Church or chapel',f:'church or chapel',s:'Comparing with Sunday best'},
+ {n:'Golf club',f:'the golf club',s:'Consulting the committee'},
+ {n:'Supermarket',f:'the supermarket',s:'Working out the odds of meeting someone you know'}
+];
+const YES=['Oooh, you’re on point!','Yes! Look at you!','Ooh, very nice. Very nice indeed.','Stop it, you look fantastic.','Well, hello! Looking sharp.','Nailed it. Don’t change a thing.','Oh yes. That’ll turn heads.','Gorgeous. Off you go.','Now that is an outfit!','Wow. Who knew you had it in you?','Absolutely spot on.','Ooh, get you!'];
+const NO=['Ugh, no. You look dreadful.','Oh dear. Oh dear, oh dear.','Absolutely not. Go and get changed.','Yikes. Did you get dressed in the dark?','Nope. Back upstairs, please.','Oh no. Who let you leave the house?','Eww. Burn it.','That’s a no from me.','Please tell me that’s a joke.','What were you thinking?','I’ve seen better dressed scarecrows.','Ugh. My eyes!'];
+const PARTS=['Formality','Colour match','Occasion fit','Effort'];
+const $=i=>document.getElementById(i),R=n=>Math.floor(Math.random()*n);
+const SCREENS=['home','occasion','photo','scan','result'];
+document.body.className='home';
+let occ=null,pic='',cols=[],run=0,done=false,cur='home',last='';
+
+const need=s=>s==='photo'?occ:s==='scan'?false:s==='result'?done:true;
+function show(s){
+ if(!need(s)&&s!=='scan')s='home';
+ cur=s;if(s!=='scan')run++;
+ for(const x of SCREENS)$(x).hidden=x!==s;
+ document.body.className=s==='result'?$('result').dataset.v:s;
+ scrollTo(0,0);$(s).querySelector('h1,h2').focus({preventScroll:true});
+}
+// The phone's own back button steps through the screens.
+function go(s,replace){show(s);try{replace?location.replace('#'+s):location.hash=s}catch{}}
+addEventListener('hashchange',()=>{
+ let s=location.hash.slice(1)||'home';if(s===cur)return;
+ if(s==='scan')s=pic?'photo':'home';
+ show(SCREENS.includes(s)?s:'home');
+});
+
+$('list').innerHTML=OCC.map((o,i)=>`<button data-o="${i}">${o.n}</button>`).join('');
+$('list').onclick=e=>{const b=e.target.closest('[data-o]');if(!b)return;occ=OCC[b.dataset.o];preview();go('photo')};
+document.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>go(b.dataset.go));
+$('again').onclick=()=>{pic='';preview();go('photo')};
+$('scanbtn').onclick=scan;
+
+function preview(){
+ const h=!!pic;
+ $('perr').hidden=true;
+ $('ptitle').textContent=h?'Happy with this one?':'Show us the outfit';
+ $('ptext').textContent=h?`We’ll check it for ${occ.f}.`:'Stand back so we can see everything, shoes included.';
+ $('pimg').hidden=!h;$('ghost').style.display=h?'none':'';$('scanbtn').hidden=!h;
+ if(h)$('pimg').src=pic;
+ $('camlab').textContent=h?'Retake photo':'Take a photo';$('camlab').classList.toggle('main',!h);
+ $('gallab').textContent=h?'Choose a different one':'Choose from my photos';
+}
+for(const id of ['cam','gal'])$(id).onchange=async e=>{
+ const f=e.target.files[0];e.target.value='';if(!f)return;
+ const u=URL.createObjectURL(f);
+ try{
+  const im=new Image();im.src=u;await im.decode();
+  const k=Math.min(1,1200/Math.max(im.naturalWidth,im.naturalHeight)),c=document.createElement('canvas');
+  c.width=Math.max(1,Math.round(im.naturalWidth*k));c.height=Math.max(1,Math.round(im.naturalHeight*k));
+  c.getContext('2d').drawImage(im,0,0,c.width,c.height);
+  cols=colours(c);pic=c.toDataURL('image/jpeg',.85);preview();
+ }catch{preview();$('perr').hidden=false}
+ finally{URL.revokeObjectURL(u)}
+};
+
+// Main colours from the middle of the photo.
+function colours(src){
+ const c=document.createElement('canvas');c.width=40;c.height=60;
+ const g=c.getContext('2d');g.drawImage(src,src.width*.32,src.height*.3,src.width*.36,src.height*.5,0,0,40,60);
+ const d=g.getImageData(0,0,40,60).data,t={};
+ for(let i=0;i<d.length;i+=4){
+  const n=name(d[i],d[i+1],d[i+2]),b=t[n]||(t[n]=[0,0,0,0]);b[0]++;b[1]+=d[i];b[2]+=d[i+1];b[3]+=d[i+2];
+ }
+ return Object.entries(t).sort((a,b)=>b[1][0]-a[1][0]).slice(0,2).filter(([,b])=>b[0]>240)
+  .map(([n,b])=>({n,c:`rgb(${b.slice(1).map(v=>Math.round(v/b[0]))})`}));
+}
+function name(r,g,b){
+ const M=Math.max(r,g,b),m=Math.min(r,g,b),l=(M+m)/510,d=M-m,s=M?d/M:0;
+ if(l<.12)return'black';
+ if(s<.16||d<18)return l>.82?'white':l>.3?'grey':'charcoal';
+ let h=M===r?(g-b)/d:M===g?2+(b-r)/d:4+(r-g)/d;h=(h*60+360)%360;
+ if(h<15||h>=345)return l<.3?'burgundy':l>.72?'pink':'red';
+ if(h<45)return l>.7?'cream':l<.45||s<.5?'brown':'orange';
+ if(h<70)return l>.75?'cream':l<.35?'olive':'yellow';
+ if(h<165)return l<.28?'dark green':'green';
+ if(h<195)return'teal';
+ if(h<255)return l<.3?'navy':l>.65?'light blue':'blue';
+ if(h<300)return'purple';
+ return l<.3?'burgundy':'pink';
+}
+
+const wait=ms=>new Promise(r=>setTimeout(r,ms));
+async function scan(){
+ if(!pic||!occ)return;
+ $('simg').src=pic;$('bar').style.width='0';$('step').textContent='';
+ go('scan',true);const me=++run;
+ const found=cols.length?'Colours found: '+cols.map(c=>`<span style="white-space:nowrap"><i class="sw" style="background:${c.c}"></i>${c.n}</span>`).join(', '):'Reading the colours';
+ const extra=['Checking shoe formality','Measuring crease depth','Assessing collar confidence','Counting buttons','Looking for signs of ironing','Checking sock situation'].sort(()=>Math.random()-.5);
+ const steps=['Finding the outfit',found,extra[0],extra[1],occ.s,'Getting a second opinion'];
+ for(let i=0;i<steps.length;i++){
+  $('step').innerHTML=steps[i]+(i===1?'':'…');
+  $('bar').style.width=(i+1)/steps.length*100+'%';
+  await wait(1150+R(500));if(me!==run)return;
+ }
+ verdict();
+}
+function verdict(){
+ const ok=Math.random()<.5,v=PARTS.map(()=>ok?62+R(37):9+R(48)),total=Math.round(v.reduce((a,b)=>a+b)/4);
+ let pool=(ok?YES:NO).filter(t=>t!==last);last=pool[R(pool.length)];
+ $('result').dataset.v=ok?'pass':'fail';done=true;
+ $('stamp').textContent=ok?'Pass':'Fail';
+ $('rimg').src=pic;$('rocc').textContent='For '+occ.f;$('score').textContent=total+'%';$('say').textContent=last;
+ $('bars').innerHTML=PARTS.map((p,i)=>`<div><span>${p}</span><b><i style="width:${v[i]}%"></i></b><span>${v[i]}%</span></div>`).join('');
+ go('result',true);
+}
+}
+</script></body></html>
